@@ -13,12 +13,15 @@ add_executable(unit_tests
   unit/book_manager_test.cpp
   unit/core_platform_test.cpp
   unit/feed_handler_test.cpp
+  unit/kill_switch_test.cpp
   unit/moldudp64_test.cpp
   unit/order_book_test.cpp
   unit/order_map_test.cpp
   unit/order_pool_test.cpp
   unit/order_state_test.cpp
   unit/ouch_codec_test.cpp
+  unit/position_keeper_test.cpp
+  unit/pre_trade_risk_test.cpp
   unit/price_level_test.cpp
   unit/soupbintcp_test.cpp
   unit/spsc_queue_test.cpp
@@ -27,7 +30,7 @@ target_include_directories(unit_tests PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR} # "utils/..."
   ${PROJECT_SOURCE_DIR}       # "apps/mock_exchange/ouch_encode.hpp"
 )
-target_link_libraries(unit_tests PRIVATE ttt_gateway GTest::gtest_main) # brings ttt_feed
+target_link_libraries(unit_tests PRIVATE ttt_risk GTest::gtest_main) # brings ttt_gateway, ttt_feed
 gtest_discover_tests(unit_tests PROPERTIES LABELS unit)
 
 # Real loopback TCP against an in-process mock exchange
