@@ -39,4 +39,4 @@ void PositionKeeper::print(std::FILE* out) const {
   }
 }
 
-}
+} // namespace ttt::risk

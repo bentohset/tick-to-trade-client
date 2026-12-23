@@ -14,29 +14,48 @@ namespace ttt::risk {
 struct RiskLimits {
   gw::Qty max_order_qty = 1'000;
   uint64_t max_notional = 10'000'000'000; // $1M: Price(4) * shares, so $1 = 10'000
-  int64_t max_position = 5'000; // |position + same-side open + new| per symbol
-  uint32_t band_bps = 50; // price must be within +-0.5% of reference mid
-  uint32_t max_orders_per_sec = 200; // new orders + replaces
-  int64_t max_loss = 100'000'000; // $10k in Price(4); engine trips kill switch past it
+  int64_t max_position = 5'000;           // |position + same-side open + new| per symbol
+  uint32_t band_bps = 50;                 // price must be within +-0.5% of reference mid
+  uint32_t max_orders_per_sec = 200;      // new orders + replaces
+  int64_t max_loss = 100'000'000;         // $10k in Price(4); engine trips kill switch past it
 };
 
-enum class Reject : uint8_t { None, Killed, Qty, Notional, Position, PriceBand, Rate, NoRef, NotLive, Gateway, Count_ };
+enum class Reject : uint8_t {
+  None,
+  Killed,
+  Qty,
+  Notional,
+  Position,
+  PriceBand,
+  Rate,
+  NoRef,
+  NotLive,
+  Gateway,
+  Count_
+};
 
-template<gw::OrderGateway G>
-class RiskGate {
+template <gw::OrderGateway G> class RiskGate {
 public:
   RiskGate(G& gw, PositionKeeper& pk, const KillSwitch& ks, const RiskLimits& l)
-    : gw_(gw), pk_(pk), ks_(ks), lim_(l) , cost_ns_(l.max_orders_per_sec ? kSecond / l.max_orders_per_sec : 0) {}
+      : gw_(gw),
+        pk_(pk),
+        ks_(ks),
+        lim_(l),
+        cost_ns_(l.max_orders_per_sec ? kSecond / l.max_orders_per_sec : 0) {}
 
-  std::expected<gw::OrderId, Reject> new_order(uint16_t slot, gw::Side side, gw::Price px, gw::Qty qty, gw::Tif tif, gw::Price ref_mid, uint64_t now_ns) {
-    if (auto r = check(slot, side, px, qty, /*added=*/qty, ref_mid, now_ns); r != Reject::None) return reject(r);
+  std::expected<gw::OrderId, Reject> new_order(uint16_t slot, gw::Side side, gw::Price px,
+                                               gw::Qty qty, gw::Tif tif, gw::Price ref_mid,
+                                               uint64_t now_ns) {
+    if (auto r = check(slot, side, px, qty, /*added=*/qty, ref_mid, now_ns); r != Reject::None)
+      return reject(r);
     const auto id = gw_.send_new({pk_.at(slot).symbol, px, qty, side, tif});
     if (!id) return reject(Reject::Gateway);
     pk_.on_sent(*id, slot, side, qty);
     return *id;
   }
 
-  std::expected<void, Reject> replace(gw::OrderId id, gw::Qty qty, gw::Price px, gw::Price ref_mid, uint64_t now_ns) {
+  std::expected<void, Reject> replace(gw::OrderId id, gw::Qty qty, gw::Price px, gw::Price ref_mid,
+                                      uint64_t now_ns) {
     const gw::Order* o = gw_.orders().find(id);
     // fail early with a reason; the gateway returns false
     if (!o || o->status != gw::OrderStatus::Live) return reject(Reject::NotLive);
@@ -64,8 +83,8 @@ private:
 
   // qty: the order's total size after this request
   // added: shares this request adds to same-side exposure (0 for a replace down)
-  Reject check(uint16_t slot, gw::Side side, gw::Price px, gw::Qty qty, gw::Qty added, gw::Price mid,
-               uint64_t now) {
+  Reject check(uint16_t slot, gw::Side side, gw::Price px, gw::Qty qty, gw::Qty added,
+               gw::Price mid, uint64_t now) {
     if (ks_.tripped()) return Reject::Killed;
     if (qty == 0 || qty > lim_.max_order_qty) return Reject::Qty;
     if (uint64_t(px) * qty > lim_.max_notional) return Reject::Notional;
@@ -106,4 +125,4 @@ private:
   std::array<uint64_t, static_cast<std::size_t>(Reject::Count_)> rejects_{};
 };
 
-}
+} // namespace ttt::risk

@@ -19,7 +19,8 @@ void MockExchange::poll(uint64_t now) {
   }
   if (client_) {
     const auto n = client_->recv(rx_.tail());
-    if (n < 0) drop_ = true;
+    if (n < 0)
+      drop_ = true;
     else if (n > 0) {
       rx_.commit(static_cast<std::size_t>(n));
       last_rx_ = now;
@@ -42,17 +43,17 @@ void MockExchange::poll(uint64_t now) {
 
 bool MockExchange::on_packet(char type, std::span<const std::byte> p) {
   switch (type) {
-  case soup::kLoginRequest:
-    if (!logged_in_) on_login(p); // a second login on the same connection is ignored
-    break;
-  case soup::kUnsequenced:
-    if (logged_in_) {
-      Inbound in{*this};
-      ouch::parse_inbound(p, in);
-    }
-    break;
-  case soup::kLogoutRequest: drop_ = true; break;
-  default: break; // R heartbeat: last_rx_ already updated
+    case soup::kLoginRequest:
+      if (!logged_in_) on_login(p); // a second login on the same connection is ignored
+      break;
+    case soup::kUnsequenced:
+      if (logged_in_) {
+        Inbound in{*this};
+        ouch::parse_inbound(p, in);
+      }
+      break;
+    case soup::kLogoutRequest: drop_ = true; break;
+    default: break; // R heartbeat: last_rx_ already updated
   }
   return !drop_;
 }

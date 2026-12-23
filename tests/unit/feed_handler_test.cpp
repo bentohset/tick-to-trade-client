@@ -87,14 +87,14 @@ protected:
 
 TEST_F(FeedHandlerTest, SubscribedSymbolEmitsOnlyWhenTopOfBookChanges) {
   feed.subscribe("AAPL");
-  feed.on_packet(packet(1, {test::stock_directory(kAapl, "AAPL"),
-                            test::stock_directory(kMsft, "MSFT"),
-                            test::add(kAapl, 1, 'B', 100, 1'000'000),          // seq 3: new bid
-                            test::add(kAapl, 2, 'S', 200, 1'010'000),          // seq 4: new ask
-                            test::add(kAapl, 3, 'B', 50, 990'000),             // seq 5: deeper bid
-                            test::add(kMsft, 4, 'B', 10, 500'000, "MSFT"),     // seq 6: not subscribed
-                            test::add(kAapl, 5, 'B', 30, 1'000'000)}),         // seq 7: bid qty 130
-                 42);
+  feed.on_packet(
+      packet(1, {test::stock_directory(kAapl, "AAPL"), test::stock_directory(kMsft, "MSFT"),
+                 test::add(kAapl, 1, 'B', 100, 1'000'000),      // seq 3: new bid
+                 test::add(kAapl, 2, 'S', 200, 1'010'000),      // seq 4: new ask
+                 test::add(kAapl, 3, 'B', 50, 990'000),         // seq 5: deeper bid
+                 test::add(kMsft, 4, 'B', 10, 500'000, "MSFT"), // seq 6: not subscribed
+                 test::add(kAapl, 5, 'B', 30, 1'000'000)}),     // seq 7: bid qty 130
+      42);
 
   ASSERT_EQ(sink.updates.size(), 3u);
 
@@ -121,9 +121,9 @@ TEST_F(FeedHandlerTest, SubscribedSymbolEmitsOnlyWhenTopOfBookChanges) {
 }
 
 TEST_F(FeedHandlerTest, WithoutSubscriptionsBooksAreStillBuilt) {
-  feed.on_packet(packet(1, {test::stock_directory(kAapl, "AAPL"),
-                            test::add(kAapl, 1, 'B', 100, 1'000'000)}),
-                 1);
+  feed.on_packet(
+      packet(1, {test::stock_directory(kAapl, "AAPL"), test::add(kAapl, 1, 'B', 100, 1'000'000)}),
+      1);
 
   EXPECT_TRUE(sink.updates.empty());
   const book::OrderBook* b = feed.books().book(kAapl);
@@ -182,7 +182,7 @@ TEST_F(FeedHandlerTest, RecoveryGivesUpAfterMaxRetries) {
   feed.on_packet(packet(1, {test::stock_directory(kAapl, "AAPL")}), tsc_at_ns(0));
   feed.on_packet(packet(3, {test::stock_directory(kMsft, "MSFT")}), tsc_at_ns(0)); // gap
 
-  feed.on_timer(tsc_at_ns(0));      // first request
+  feed.on_timer(tsc_at_ns(0));       // first request
   feed.on_timer(tsc_at_ns(kMs / 2)); // inside the 1 ms timeout: wait
   EXPECT_EQ(io.requests.size(), 1u);
 

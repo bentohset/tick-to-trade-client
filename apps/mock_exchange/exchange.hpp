@@ -26,9 +26,9 @@ struct ExchangeConfig {
   soup::SessionId session{'O', 'U', 'C', 'H', '0', '0', '0', '0', '0', '1'};
   soup::Username user{'t', 't', 't', ' ', ' ', ' '};
   soup::Password password{'p', 'w', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '};
-  uint32_t fill_qty = 100;               // shares per execution
-  uint64_t fill_every_ns = 1'000'000;    // one execution per live order per interval
-  uint64_t kill_after = 0;               // drop the client after this many S packets (0 = never), once
+  uint32_t fill_qty = 100;            // shares per execution
+  uint64_t fill_every_ns = 1'000'000; // one execution per live order per interval
+  uint64_t kill_after = 0;            // drop the client after this many S packets (0 = never), once
   uint64_t heartbeat_ns = 1'000'000'000; // send H if nothing else was sent for this long
   uint64_t timeout_ns = 15'000'000'000;  // drop the client if nothing was received for this long
 };
@@ -38,7 +38,7 @@ struct ExchangeConfig {
 class MockExchange {
 public:
   explicit MockExchange(const ExchangeConfig& cfg)
-    : cfg_(cfg), listener_(net::TcpListener::listen("127.0.0.1", cfg.port)) {}
+      : cfg_(cfg), listener_(net::TcpListener::listen("127.0.0.1", cfg.port)) {}
 
   // accept, read, fill, send, heartbeat. Fills continue while no client is
   // connected: those are exactly the executions the replay has to recover

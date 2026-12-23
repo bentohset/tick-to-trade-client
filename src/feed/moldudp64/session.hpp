@@ -81,13 +81,13 @@ public:
     delivering_rx_tsc_ = rx_tsc;
     apply(h->seq, h->count, pkt.subspan(kHeaderSize), sink);
     // after advancing expected_, check if any buffered gap can be unblocked
-    buf_.pop_ready(expected_, [&](uint64_t, std::span<const std::byte> buffered,
-                                  uint64_t buffered_rx_tsc) {
-      delivering_rx_tsc_ = buffered_rx_tsc;
-      const auto bh = read_header(buffered);
-      // mutates expected_
-      apply(bh->seq, bh->count, buffered.subspan(kHeaderSize), sink);
-    });
+    buf_.pop_ready(expected_,
+                   [&](uint64_t, std::span<const std::byte> buffered, uint64_t buffered_rx_tsc) {
+                     delivering_rx_tsc_ = buffered_rx_tsc;
+                     const auto bh = read_header(buffered);
+                     // mutates expected_
+                     apply(bh->seq, bh->count, buffered.subspan(kHeaderSize), sink);
+                   });
     update_state();
   }
 

@@ -53,8 +53,8 @@ TEST(MoldSession, BufferedPacketsKeepTheirOwnArrivalTime) {
   s.on_packet(test::packet(mold_session(), 2, 1), sink, 900); // fill: releases 3 and 4
 
   // 3 and 4 report when they arrived (200, 300), not when the fill arrived (900)
-  EXPECT_EQ(got, (std::vector<std::pair<uint64_t, uint64_t>>{
-                     {1, 100}, {2, 900}, {3, 200}, {4, 300}}));
+  EXPECT_EQ(got,
+            (std::vector<std::pair<uint64_t, uint64_t>>{{1, 100}, {2, 900}, {3, 200}, {4, 300}}));
 }
 
 TEST(MoldSession, PartialOverlapSkipsPrefix) {

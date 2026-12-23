@@ -27,8 +27,8 @@ class PositionKeeper {
 public:
   PositionKeeper(const gw::OrderState& orders, std::size_t max_orders, std::size_t max_symbols)
       : orders_(orders), max_symbols_(max_symbols), open_(max_orders, 0), slot_of_(max_orders, 0) {
-        syms_.reserve(max_symbols);
-      }
+    syms_.reserve(max_symbols);
+  }
 
   // config time, before trading. Returns the slot or nullopt if full
   std::optional<uint16_t> add_symbol(itch::Symbol s);
@@ -84,9 +84,9 @@ private:
   }
   const gw::OrderState& orders_;
   std::size_t max_symbols_;
-  std::vector<SymbolPos> syms_; // index=slot; reserved
-  std::vector<gw::Qty> open_; // index=OrderId; last open_qty seen
+  std::vector<SymbolPos> syms_;   // index=slot; reserved
+  std::vector<gw::Qty> open_;     // index=OrderId; last open_qty seen
   std::vector<uint16_t> slot_of_; // index=OrderId
 };
 
-}
+} // namespace ttt::risk

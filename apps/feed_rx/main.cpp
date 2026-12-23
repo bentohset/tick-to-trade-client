@@ -130,9 +130,9 @@ bool print_results(const feed_rx::Options& o, const Handler& feed, const UpdateC
                 u64(lat.count()));
   }
 
-  const bool ok = apps::print_check(feed.books().errors(), feed.books().live_orders(), fs.messages,
-                                    ended) &&
-                  fs.bad_length == 0 && ended && info.queue_full == 0;
+  const bool ok =
+      apps::print_check(feed.books().errors(), feed.books().live_orders(), fs.messages, ended) &&
+      fs.bad_length == 0 && ended && info.queue_full == 0;
 
   if (!o.symbol.empty()) {
     const auto locate = feed.directory().locate_of(o.symbol);
@@ -150,8 +150,8 @@ bool print_results(const feed_rx::Options& o, const Handler& feed, const UpdateC
 
 // --mode single: this thread runs the feed and calls the consumer inline
 template <class Report>
-RunInfo run_single(const feed_rx::Options& o, ttt::feed::UdpFeedIo& io,
-                   ttt::core::LogChannel& log, UpdateConsumer& consumer, Report&& report) {
+RunInfo run_single(const feed_rx::Options& o, ttt::feed::UdpFeedIo& io, ttt::core::LogChannel& log,
+                   UpdateConsumer& consumer, Report&& report) {
   ttt::feed::FeedHandler<UpdateConsumer> feed(feed_config(o), io, consumer, log);
   if (!o.symbol.empty()) feed.subscribe(o.symbol);
   pin(o.cpu_feed, "feed");
