@@ -36,8 +36,9 @@ gtest_discover_tests(unit_tests PROPERTIES LABELS unit)
 # Real loopback TCP against an in-process mock exchange
 add_executable(integration_tests
   integration/gateway_session_test.cpp
+  integration/trader_e2e_test.cpp
   ${PROJECT_SOURCE_DIR}/apps/mock_exchange/exchange.cpp
 )
 target_include_directories(integration_tests PRIVATE ${PROJECT_SOURCE_DIR})
-target_link_libraries(integration_tests PRIVATE ttt_gateway GTest::gtest_main)
+target_link_libraries(integration_tests PRIVATE ttt_risk GTest::gtest_main) # brings ttt_gateway
 gtest_discover_tests(integration_tests PROPERTIES LABELS integration)
