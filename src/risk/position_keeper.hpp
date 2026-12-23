@@ -52,7 +52,7 @@ public:
   }
 
   // exec path, once per ExecEvent
-  void on_exec(gw::ExecEvent& e) {
+  void on_exec(const gw::ExecEvent& e) {
     const gw::Order* o = orders_.find(e.id);
     if (!o) return;
     SymbolPos& p = syms_[slot_of_[e.id]];
