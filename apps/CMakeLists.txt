@@ -22,3 +22,8 @@ add_executable(mock_exchange
 )
 target_include_directories(mock_exchange PRIVATE ${PROJECT_SOURCE_DIR})
 target_link_libraries(mock_exchange PRIVATE ttt_gateway) # brings ttt_net, ttt_feed, ttt_core
+
+add_executable(trader trader/main.cpp)
+target_include_directories(trader PRIVATE ${PROJECT_SOURCE_DIR})
+target_link_libraries(trader PRIVATE ttt_risk ttt_net) # ttt_risk brings gateway, feed, core
+
