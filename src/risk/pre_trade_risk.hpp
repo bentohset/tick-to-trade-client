@@ -5,6 +5,7 @@
 #include "gateway/common/order_types.hpp"
 #include "risk/kill_switch.hpp"
 #include "risk/position_keeper.hpp"
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <expected>
@@ -12,11 +13,11 @@ namespace ttt::risk {
 
 struct RiskLimits {
   gw::Qty max_order_qty = 1'000;
-  uint64_t max_notional = 1'000'000'000; // $1M, Price(4) * shares
+  uint64_t max_notional = 10'000'000'000; // $1M: Price(4) * shares, so $1 = 10'000
   int64_t max_position = 5'000; // |position + same-side open + new| per symbol
   uint32_t band_bps = 50; // price must be within +-0.5% of reference mid
   uint32_t max_orders_per_sec = 200; // new orders + replaces
-  int64_t max_loss = 10'000'000; // $10k; engine tripes kill switch past it
+  int64_t max_loss = 100'000'000; // $10k in Price(4); engine trips kill switch past it
 };
 
 enum class Reject : uint8_t { None, Killed, Qty, Notional, Position, PriceBand, Rate, NoRef, NotLive, Gateway, Count_ };

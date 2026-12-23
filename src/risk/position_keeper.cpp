@@ -35,7 +35,7 @@ void PositionKeeper::print(std::FILE* out) const {
   for (const auto& p : syms_) {
     char sym[9]{};
     std::memcpy(sym, p.symbol.raw.data(), 8);
-    std::fprintf(out, " %s %+" PRId64 "\n", sym, p.position);
+    std::fprintf(out, "  %s %+" PRId64 "\n", sym, p.position);
   }
 }
 
